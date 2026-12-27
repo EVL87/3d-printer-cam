@@ -1,7 +1,27 @@
-# 3D Printer Cam (v0.1)
+<p align="center">
+  <img src="assets/3d_printer_cam_logo.png" alt="3D Printer Cam Logo" width="340"/>
+</p>
 
-Monitor web ligero para **red local (LAN)** y grabador de timelapses para impresoras 3D, pensado para reutilizar **cualquier teléfono Android compatible con [LensCast](https://github.com/raulshma/lenscast/releases)** junto con un servidor Linux ligero (como una Raspberry Pi 3B+/4/5 o un mini PC), e incluye un **soporte universal imprimible en 3D (`.3mf`)**.
+<h1 align="center">3D Printer Cam (Monitor Local + Timelapses) 🎥🖨️</h1>
 
+<p align="center">
+  <b>Monitor Web Local HTTPS y Timelapses en Segundo Plano para Impresoras 3D</b><br>
+  Reutiliza cualquier teléfono Android compatible con LensCast junto a una Raspberry Pi o servidor Linux + soporte universal imprimible en 3D (<code>.3mf</code>).
+</p>
+
+<p align="center">
+  <a href="https://github.com/EVL87/3d-printer-cam/releases/tag/v0.1"><img src="https://img.shields.io/badge/Release-v0.1-10b981.svg" alt="Release v0.1"></a>
+  <a href="https://github.com/EVL87/3d-printer-cam/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0ea5e9.svg" alt="License MIT"></a>
+  <img src="https://img.shields.io/badge/Red-Solo%20LAN-14b8a6.svg" alt="Solo LAN">
+  <img src="https://img.shields.io/badge/C%C3%A1mara-Android%20%2B%20LensCast-22c55e.svg" alt="Android + LensCast">
+  <img src="https://img.shields.io/badge/Soporte%203D-.3MF%20Incluido-f97316.svg" alt="Soporte 3D .3MF">
+</p>
+
+---
+
+**3D Printer Cam** es un monitor web ligero para **red local (LAN)** y grabador de timelapses para impresoras 3D, pensado para reutilizar **cualquier teléfono Android compatible con [LensCast](https://github.com/raulshma/lenscast/releases)** junto con un servidor Linux ligero (como una Raspberry Pi 3B+/4/5 o un mini PC), e incluye un **soporte universal imprimible en 3D (`.3mf`)**.
+
+> [!NOTE]
 > Este proyecto está diseñado para **uso exclusivo en tu red local (LAN)**. Todo el video, las capturas y los timelapses permanecen dentro de tu red doméstica.
 
 ---
@@ -182,6 +202,8 @@ En la carpeta [3d-mount/](3d-mount/) se incluye el archivo listo para laminar:
 3d-printer-cam/
 ├── 3d-mount/
 │   └── Soporte para celular para monitoreo de impresora 3d.3mf
+├── assets/
+│   └── 3d_printer_cam_logo.png
 ├── docs/
 │   ├── mount-front.png
 │   └── mount-rear.png
