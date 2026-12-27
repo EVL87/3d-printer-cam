@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Printer Cam — Monitor Local</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>3D Printer Cam</h1>
+          <p class="subtitle">Monitor local · Cámara Android (LensCast) → Servidor local</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="cam-badge" class="status-badge offline">
+          <span class="dot"></span>
+          <span id="cam-badge-text">Esperando cámara</span>
+        </span>
+
+        <div class="pi-pills" title="Salud del servidor">
+          <span class="pill" id="pi-temp">-- °C</span>
+          <span class="pill" id="pi-ram">RAM -- MB</span>
+          <span class="pill" id="pi-disk">Disco -- GB</span>
+        </div>
+
+        <a id="lenscast-link" class="btn btn-ghost btn-sm" href="http://192.168.1.100:8080/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          <span>Panel LensCast</span>
+        </a>
+
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Cerrar sesión ({{ current_user }})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Salir</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- MAIN GRID -->
+    <main class="main-grid">
+      <!-- LIVE VIEW -->
+      <section class="card viewer-card">
+        <div class="viewport" id="viewport">
+          <img id="live-stream" alt="Vista en vivo de la impresora 3D" hidden>
+
+          <!-- Offline / waiting overlay -->
+          <div id="offline-overlay" class="offline-overlay">
+            <div class="offline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16.5 9.4l-9-5.19"/>
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+            </div>
+            <h2>Esperando señal de LensCast</h2>
+            <p id="offline-url" class="mono">http://192.168.1.100:8080/stream</p>
+            <p id="offline-detail" class="muted">Abre LensCast en tu teléfono Android e inicia el servidor para ver la transmisión en vivo.</p>
+            <div class="offline-actions">
+              <button type="button" id="btn-overlay-test" class="btn btn-primary">Probar conexión</button>
+              <button type="button" id="btn-overlay-reconnect" class="btn btn-ghost">Reintentar stream</button>
+            </div>
+          </div>
+
+          <!-- Recording indicator -->
+          <div id="rec-overlay" class="rec-overlay" hidden>
+            <span class="rec-dot"></span>
+            <span id="rec-overlay-text">REC · 0 frames · 00:00</span>
+          </div>
+
+          <!-- Live latency badge -->
+          <div id="stream-meta" class="stream-meta" hidden>
+            <span id="stream-latency">-- ms</span>
+          </div>
+        </div>
+
+        <div class="viewer-toolbar">
+          <button type="button" id="btn-capture" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M5 7h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+            </svg>
+            <span>Capturar foto</span>
+          </button>
+
+          <button type="button" id="btn-rotate" class="btn btn-ghost" title="Rotar 90°">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span id="rotate-label">0°</span>
+          </button>
+
+          <button type="button" id="btn-flip-h" class="btn btn-ghost" title="Voltear horizontalmente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/>
+              <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
+              <line x1="12" y1="2" x2="12" y2="22"/>
+            </svg>
+            <span>Espejo H</span>
+          </button>
+
+          <button type="button" id="btn-flip-v" class="btn btn-ghost" title="Voltear verticalmente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/>
+              <path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+            </svg>
+            <span>Espejo V</span>
+          </button>
+
+          <button type="button" id="btn-reconnect" class="btn btn-ghost" title="Reconectar stream">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+              <polyline points="21 3 21 8 16 8"/>
+            </svg>
+            <span>Reconectar</span>
+          </button>
+
+          <button type="button" id="btn-fullscreen" class="btn btn-ghost" title="Pantalla completa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"/>
+              <polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/>
+              <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SIDEBAR CONTROLS -->
+      <aside class="sidebar">
+        <!-- TIMELAPSE CARD -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Timelapse</h2>
+            <span id="tl-badge" class="chip">En espera</span>
+          </div>
+
+          <div class="form-group">
+            <label for="tl-name">Nombre (opcional)</label>
+            <input type="text" id="tl-name" placeholder="ej. pieza_pla" maxlength="48">
+          </div>
+
+          <div class="form-group">
+            <label>Intervalo entre fotos</label>
+            <div class="chip-row" role="group" aria-label="Intervalos rápidos">
+              <button type="button" class="chip-btn" data-interval="2">2 s</button>
+              <button type="button" class="chip-btn active" data-interval="5">5 s</button>
+              <button type="button" class="chip-btn" data-interval="10">10 s</button>
+              <button type="button" class="chip-btn" data-interval="30">30 s</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tl-interval">Segundos</label>
+              <input type="number" id="tl-interval" min="1" max="3600" value="5">
+            </div>
+            <div class="form-group">
+              <label for="tl-fps">FPS del video</label>
+              <select id="tl-fps">
+                <option value="24" selected>24 fps</option>
+                <option value="30">30 fps</option>
+                <option value="15">15 fps</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tl-actions">
+            <button type="button" id="btn-tl-start" class="btn btn-accent btn-block">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="7"/>
+              </svg>
+              <span>Iniciar timelapse</span>
+            </button>
+            <button type="button" id="btn-tl-stop" class="btn btn-danger btn-block" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+              <span>Detener y compilar MP4</span>
+            </button>
+          </div>
+
+          <div id="tl-stats" class="tl-stats" hidden>
+            <div class="stat-box">
+              <span class="stat-label">Fotos</span>
+              <span class="stat-value" id="tl-frames">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Transcurrido</span>
+              <span class="stat-value" id="tl-elapsed">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Video est.</span>
+              <span class="stat-value" id="tl-est-len">0.0 s</span>
+            </div>
+          </div>
+
+          <p id="tl-message" class="status-note" hidden></p>
+          <p id="tl-error" class="status-note error" hidden></p>
+        </section>
+
+        <!-- CAMERA CONFIG CARD -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Conexión de cámara</h2>
+          </div>
+
+          <div class="chip-row preset-row" role="group" aria-label="Preset de aplicación">
+            <button type="button" class="chip-btn active" data-preset="lenscast">LensCast</button>
+            <button type="button" class="chip-btn" data-preset="ipwebcam">IP Webcam</button>
+            <button type="button" class="chip-btn" data-preset="custom">Personalizado</button>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-url">URL base del teléfono</label>
+            <input type="url" id="cfg-url" placeholder="http://192.168.1.100:8080" value="http://192.168.1.100:8080">
+          </div>
+
+          <div id="custom-paths" class="form-row" hidden>
+            <div class="form-group">
+              <label for="cfg-stream-path">Ruta stream</label>
+              <input type="text" id="cfg-stream-path" placeholder="/stream" value="/stream">
+            </div>
+            <div class="form-group">
+              <label for="cfg-snapshot-path">Ruta foto</label>
+              <input type="text" id="cfg-snapshot-path" placeholder="/snapshot" value="/snapshot">
+            </div>
+          </div>
+
+          <details class="auth-details">
+            <summary>Autenticación opcional (usuario / contraseña)</summary>
+            <div class="form-row auth-fields">
+              <div class="form-group">
+                <label for="cfg-user">Usuario</label>
+                <input type="text" id="cfg-user" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="cfg-pass">Contraseña</label>
+                <input type="password" id="cfg-pass" placeholder="Sin cambio" autocomplete="new-password">
+              </div>
+            </div>
+          </details>
+
+          <div class="btn-row">
+            <button type="button" id="btn-cfg-test" class="btn btn-ghost">Probar conexión</button>
+            <button type="button" id="btn-cfg-save" class="btn btn-primary">Guardar</button>
+          </div>
+          <p id="cfg-feedback" class="status-note" hidden></p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- GALLERY -->
+    <section class="card gallery-card">
+      <div class="gallery-header">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="timelapses" role="tab" aria-selected="true">
+            Timelapses (.mp4) <span id="count-timelapses" class="tab-count">0</span>
+          </button>
+          <button type="button" class="tab" data-tab="snapshots" role="tab" aria-selected="false">
+            Capturas (.jpg) <span id="count-snapshots" class="tab-count">0</span>
+          </button>
+        </div>
+        <button type="button" id="btn-refresh-gallery" class="btn btn-ghost btn-sm">Actualizar</button>
+      </div>
+
+      <div id="panel-timelapses" class="gallery-grid"></div>
+      <div id="panel-snapshots" class="gallery-grid" hidden></div>
+    </section>
+  </div>
+
+  <!-- MODAL VIEWER -->
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Vista previa</h3>
+        <button type="button" id="modal-close" class="btn btn-ghost btn-sm" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <a id="modal-download" class="btn btn-primary" href="#" download>Descargar</a>
+        <button type="button" id="modal-delete" class="btn btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

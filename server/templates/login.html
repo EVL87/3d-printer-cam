@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión — 3D Printer Cam</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="card login-card">
+      <div class="login-header">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>3D Printer Cam</h1>
+          <p class="subtitle">Acceso protegido · Red local HTTPS</p>
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="alert-error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login') }}" class="login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-group">
+          <label for="username">Usuario</label>
+          <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" id="toggle-pw" class="pw-toggle" aria-label="Mostrar u ocultar contraseña">Ver</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="remember" value="1" checked>
+          <span>Mantener sesión iniciada (7 días)</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById("toggle-pw");
+    const inp = document.getElementById("password");
+    btn.addEventListener("click", () => {
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.textContent = show ? "Ocultar" : "Ver";
+    });
+  </script>
+</body>
+</html>

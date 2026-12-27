@@ -1,0 +1,16 @@
+# Datos privados y generados en tiempo de ejecución
+server/data/
+*.pem
+*.key
+auth.json
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Binarios / temporales
+*.apk
+.DS_Store
