@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Monitor Web Local HTTPS y Timelapses en Segundo Plano para Impresoras 3D</b><br>
-  Reutiliza cualquier teléfono Android compatible con LensCast junto a una Raspberry Pi o servidor Linux + soporte universal imprimible en 3D (<code>.3mf</code>).
+  Reutiliza cualquier teléfono Android compatible con LensCast junto a una Raspberry Pi o servidor Linux.
 </p>
 
 <p align="center">
@@ -14,12 +14,11 @@
   <a href="https://github.com/EVL87/3d-printer-cam/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0ea5e9.svg" alt="License MIT"></a>
   <img src="https://img.shields.io/badge/Red-Solo%20LAN-14b8a6.svg" alt="Solo LAN">
   <img src="https://img.shields.io/badge/C%C3%A1mara-Android%20%2B%20LensCast-22c55e.svg" alt="Android + LensCast">
-  <img src="https://img.shields.io/badge/Soporte%203D-.3MF%20Incluido-f97316.svg" alt="Soporte 3D .3MF">
 </p>
 
 ---
 
-**3D Printer Cam** es un monitor web ligero para **red local (LAN)** y grabador de timelapses para impresoras 3D, pensado para reutilizar **cualquier teléfono Android compatible con [LensCast](https://github.com/raulshma/lenscast/releases)** junto con un servidor Linux ligero (como una Raspberry Pi 3B+/4/5 o un mini PC), e incluye un **soporte universal imprimible en 3D (`.3mf`)**.
+**3D Printer Cam** es un monitor web ligero para **red local (LAN)** y grabador de timelapses para impresoras 3D, pensado para reutilizar **cualquier teléfono Android compatible con [LensCast](https://github.com/raulshma/lenscast/releases)** junto con un servidor Linux ligero (como una Raspberry Pi 3B+/4/5 o un mini PC).
 
 > [!NOTE]
 > Este proyecto está diseñado para **uso exclusivo en tu red local (LAN)**. Todo el video, las capturas y los timelapses permanecen dentro de tu red doméstica.
@@ -33,7 +32,7 @@ Muchas impresoras 3D incluyen cámaras de baja calidad o generan timelapses que 
 - Reutilizas un teléfono Android con buena cámara (compatible con **LensCast**, Android 6.0+).
 - Ves la impresión en vivo desde cualquier navegador de tu red local por **HTTPS**.
 - Grabas **timelapses por intervalo en segundo plano** en el servidor, sin añadir tiempo extra a tus impresiones y sin depender de dejar abierta tu computadora o pestaña del navegador.
-- Colocas el teléfono en un soporte de mesa con rótula bloqueable y prensa universal, **sin añadir peso al eje Z** de la impresora.
+- Puedes montar el teléfono de forma independiente junto a la impresora (con un tripié flexible de escritorio o un soporte impreso en 3D), **sin añadir peso extra al eje Z**.
 
 ---
 
@@ -88,7 +87,7 @@ El servidor actúa como punto central dentro de la LAN: mientras la grabación d
 - **Teléfono Android** compatible con [LensCast](https://github.com/raulshma/lenscast/releases) (Android 6.0 / API 23 o superior).
 - **Servidor en la misma red local**: Raspberry Pi (probado en Raspberry Pi 3B+ con 1 GB RAM, también compatible con Pi 4/5) o cualquier equipo Linux (Debian/Ubuntu).
 - **Dependencias del servidor**: Python 3.9+, `Flask`, `requests`, `Werkzeug`, `ffmpeg` y `openssl`.
-- **Impresora 3D** (opcional, para imprimir el soporte `.3mf`).
+- **Soporte para el teléfono**: un tripié flexible de escritorio para celular o un soporte impreso en 3D.
 
 ---
 
@@ -163,36 +162,23 @@ python3 server/app.py --set-credentials
 
 ---
 
-## Soporte universal imprimible en 3D (`.3mf`)
+## Soporte recomendado para el teléfono
 
-En la carpeta [3d-mount/](3d-mount/) se incluye el archivo listo para laminar:
+Este repositorio se centra únicamente en el portal web y el servicio de grabación. Para sostener el teléfono frente a la impresora, tienes dos opciones prácticas y económicas:
 
-- `3d-mount/Soporte para celular para monitoreo de impresora 3d.3mf`
+### Opción 1: Tripié flexible de escritorio para celular (recomendado)
+Un **mini tripié flexible para celular** (estilo *GorillaPod* o tripié de patas articuladas con pinza universal de resorte) suele ser la alternativa más rápida, compacta y versátil:
+- Permite variar fácilmente la **altura, distancia y ángulo** según la pieza que estés imprimiendo.
+- Su pinza con resorte viene diseñada para sujetar cualquier tamaño de teléfono sin piezas voluminosas.
+- Ocupa muy poco espacio en la mesa y no añade peso ni vibraciones a la estructura de la impresora.
 
-| Vista frontal | Vista posterior |
-| :---: | :---: |
-| ![Vista frontal del soporte universal](docs/mount-front.png) | ![Vista posterior del soporte universal](docs/mount-rear.png) |
+### Opción 2: Imprimir un soporte de la comunidad en 3D
+Si prefieres imprimir el soporte tú mismo, existen cientos de modelos compactos y específicos para cada impresora 3D y tamaño de teléfono en:
+- **[MakerWorld](https://makerworld.com/)** — busca por ejemplo `phone mount` o `camera mount` junto al modelo de tu impresora.
+- **[Printables](https://www.printables.com/)** — gran variedad de bases de escritorio, abrazaderas de mesa y soportes articulados para smartphone.
 
-### Diseño y características del soporte
-
-- **Base de mesa independiente**: se coloca al lado de la impresora, evitando añadir peso o vibraciones al eje Z.
-- **Rótula de bola Ø20 mm bloqueable**: se fija mediante tuerca roscada tipo *collet* para mantener el ángulo exacto sin moverse.
-- **Prensa lateral universal**: sujeta el teléfono por los costados mediante tornillo impreso, compatible con teléfonos de **58 a 94 mm de ancho** y hasta **16 mm de grosor**.
-- **Sin gomas ni tornillería metálica**: todas las piezas son imprimibles en 3D.
-
-### Placas incluidas en el `.3mf`
-
-1. **Placa 1**: Base de escritorio (`01_base_stand.stl`).
-2. **Placa 2**: Adaptador de rótula y tuerca de bloqueo (`02_socket_adapter.stl`, `03_lock_nut.stl`).
-3. **Placa 3**: Cuna fija alternativa de 77 mm (`04_fixed_phone_cradle_77mm.stl`).
-4. **Placa 4**: Prensa universal ajustable (`04a_universal_clamp_body.stl`, `04b_universal_clamp_jaw.stl`, `universal_clamp_screw`).
-
-### Parámetros de impresión recomendados
-
-- **Material**: PETG recomendado para las roscas y la rótula (también funciona en PLA+).
-- **Altura de capa**: `0.16–0.20 mm` (usar `0.16 mm` en piezas con rosca mejora el deslizamiento).
-- **Perímetros**: 3 a 4 paredes para buena rigidez en la tuerca y la prensa.
-- **Relleno**: 15–25 % (giroide o rejilla).
+> [!TIP]
+> **Consejos de colocación:** coloca el teléfono sobre la mesa (independiente del eje Z) para no cargar peso adicional al motor ni transmitir vibraciones, y deja un poco de holgura en el cable USB de alimentación para que no jale el soporte.
 
 ---
 
@@ -200,13 +186,8 @@ En la carpeta [3d-mount/](3d-mount/) se incluye el archivo listo para laminar:
 
 ```text
 3d-printer-cam/
-├── 3d-mount/
-│   └── Soporte para celular para monitoreo de impresora 3d.3mf
 ├── assets/
 │   └── 3d_printer_cam_logo.png
-├── docs/
-│   ├── mount-front.png
-│   └── mount-rear.png
 ├── server/
 │   ├── app.py
 │   ├── printer-cam.service.example
@@ -226,7 +207,7 @@ En la carpeta [3d-mount/](3d-mount/) se incluye el archivo listo para laminar:
 
 ## Versión 0.1 y mejoras futuras
 
-Esta es la **versión inicial (`v0.1`)**, funcional para monitoreo local, capturas, timelapses en segundo plano y montaje universal imprimible. Se irá iterando y mejorando en futuras versiones.
+Esta es la **versión inicial (`v0.1`)**, funcional para monitoreo local, capturas y timelapses en segundo plano. Se irá iterando y mejorando en futuras versiones.
 
 ## Licencia
 
